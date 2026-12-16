@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Victoria's Health Secrets | Coming Soon</title>
+<meta name="description" content="Victoria's Health Secrets: health, wellbeing and feng shui for a calmer, more balanced life. Launching soon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --petrol:#1E4A57;      /* Montblanc PIX Petrol Blue inspired */
+    --petrol-deep:#143640;
+    --avio:#8EA6AE;        /* Montblanc Avio Blue inspired: grey-green blue */
+    --avio-soft:#C9D6D9;
+    --mist:#EEF2F1;
+    --ink:#10262D;
+    --display:'Cormorant Garamond', Georgia, serif;
+    --body:'Satoshi', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--body);color:var(--mist);
+    background:
+      radial-gradient(1200px 700px at 85% 10%, rgba(142,166,174,.35), transparent 60%),
+      radial-gradient(900px 600px at 10% 95%, rgba(142,166,174,.22), transparent 60%),
+      linear-gradient(160deg, var(--petrol) 0%, var(--petrol-deep) 100%);
+    min-height:100dvh;display:flex;flex-direction:column;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  header,footer{padding:clamp(1.25rem,3vw,2rem) clamp(1.25rem,5vw,4rem);display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--avio-soft)}
+  .mark{font-family:var(--display);font-size:1.15rem;letter-spacing:.04em;text-transform:none;color:var(--mist)}
+  main{flex:1;display:grid;place-items:center;padding:clamp(1rem,4vw,3rem) clamp(1.25rem,5vw,4rem);position:relative}
+  .ring{position:absolute;width:min(78vw,640px);aspect-ratio:1;opacity:.5;pointer-events:none}
+  .ring circle{fill:none;stroke:var(--avio);stroke-width:.6}
+  @media (prefers-reduced-motion:no-preference){ .ring{animation:spin 120s linear infinite} @keyframes spin{to{transform:rotate(360deg)}} }
+  .content{position:relative;text-align:center;max-width:44rem}
+  .eyebrow{font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--avio-soft);margin-bottom:1.75rem}
+  h1{font-family:var(--display);font-weight:400;font-size:clamp(2.8rem,8vw,5.6rem);line-height:1.02;letter-spacing:-.01em;color:#fff}
+  h1 em{font-style:italic;color:var(--avio-soft)}
+  .rule{width:64px;height:1px;background:var(--avio);margin:2rem auto}
+  p.lede{font-size:clamp(1rem,1.6vw,1.15rem);line-height:1.7;color:var(--avio-soft);max-width:34rem;margin:0 auto}
+  .pillars{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:2.25rem;list-style:none}
+  .pillars li{border:1px solid rgba(142,166,174,.55);border-radius:999px;padding:.55rem 1.1rem;font-size:.85rem;letter-spacing:.04em;color:var(--mist);background:rgba(20,54,64,.35)}
+  .soon{margin-top:2.75rem;font-family:var(--display);font-style:italic;font-size:1.35rem;color:#fff}
+  footer{font-size:.72rem}
+  @media (max-width:520px){ header{justify-content:center} header .tag{display:none} footer{flex-direction:column;text-align:center} }
+</style>
+</head>
+<body>
+  <header>
+    <span class="mark">Victoria's Health Secrets</span>
+    <span class="tag">Health · Wellbeing · Feng Shui</span>
+  </header>
+  <main>
+    <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="98"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="62" stroke-dasharray="2 4"/>
+      <polygon points="100,22 155,45 178,100 155,155 100,178 45,155 22,100 45,45" fill="none" stroke="#8EA6AE" stroke-width=".6"/>
+    </svg>
+    <div class="content">
+      <p class="eyebrow">Coming soon</p>
+      <h1>Feel well. <em>Live in balance.</em></h1>
+      <div class="rule"></div>
+      <p class="lede">Gentle, practical secrets for your health, your wellbeing and your home. Victoria brings together natural wellbeing and the art of feng shui to help you feel calmer, brighter and more at ease, inside and out.</p>
+      <ul class="pillars">
+        <li>Health</li><li>Wellbeing</li><li>Feng Shui</li><li>Rising Stars</li>
+      </ul>
+      <p class="soon">Something lovely is on its way.</p>
+    </div>
+  </main>
+  <footer>
+    <span>victoriashealthsecrets.co.uk</span>
+    <span>© 2026 Victoria's Health Secrets</span>
+  </footer>
+</body>
+</html>
