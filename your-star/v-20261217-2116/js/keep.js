@@ -19,6 +19,7 @@
     form.hidden = true; msg.textContent = ""; done.hidden = false;
     try { localStorage.setItem("keptAt", new Date().toISOString()); localStorage.setItem("keptEmail", email); } catch (e) {}
     try { done.focus({ preventScroll: true }); } catch (e) {}
+    if (window.VHSSound) setTimeout(function () { VHSSound.chime(1.1); }, 250);
   }
   function buildBody(email) {
     return {

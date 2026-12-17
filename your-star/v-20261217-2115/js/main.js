@@ -10,6 +10,8 @@
 
   var mouse = { x: -9999, y: -9999, has: false };
   window.addEventListener("pointermove", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; }, { passive: true });
+  window.addEventListener("pointerdown", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; }, { passive: true });
+  function snd(name, k) { if (window.VHSSound && VHSSound[name]) VHSSound[name](k); }
 
   /* ---------- Kinetic type: split headings into words ---------- */
   var kIndex;
@@ -215,7 +217,21 @@
     starOff.x += (tx - starOff.x) * 0.05; starOff.y += (ty - starOff.y) * 0.05;
     near += (target - near) * 0.05;
     heroStar.style.transform = "translate(calc(-50% + " + starOff.x.toFixed(2) + "px), calc(-50% + " + starOff.y.toFixed(2) + "px)) scale(" + (1 + near * 0.12).toFixed(3) + ")";
+    heroStar.style.setProperty("--gx", (starOff.x * 0.25).toFixed(2) + "px");
+    heroStar.style.setProperty("--gy", (starOff.y * 0.25).toFixed(2) + "px");
+    heroStar.style.setProperty("--gn", near.toFixed(3));
   }
+  // occasional twinkle, with a faint shimmer when sound is on
+  if (!reduced) (function twinkleLoop() {
+    setTimeout(function () {
+      if (heroVisible && !document.hidden) {
+        heroStar.classList.remove("twinkling"); void heroStar.offsetWidth; heroStar.classList.add("twinkling");
+        snd("shimmer");
+        setTimeout(function () { heroStar.classList.remove("twinkling"); }, 1600);
+      }
+      twinkleLoop();
+    }, 9000 + Math.random() * 8000);
+  })();
 
   /* ---------- Golden thread ---------- */
   var main = document.querySelector("main");
@@ -337,7 +353,7 @@
     var a = samples[Math.max(0, Math.min(samples.length - 1, i))], b = samples[Math.min(samples.length - 1, i + 1)];
     return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
   }
-  var lastDrawn = -1;
+  var lastDrawn = -1, lastSparkL = 0;
   function applyThread(force) {
     if (!force && Math.abs(drawn - lastDrawn) < 0.3) return;
     lastDrawn = drawn;
@@ -346,7 +362,23 @@
     var p = pointAt(drawn);
     tip.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px)";
     tip.classList.toggle("on", drawn > 30 && drawn < total - 8);
-    for (var i = 0; i < ignite.length; i++) ignite[i].classList.toggle("lit", drawn >= ignAt[i] - 6);
+    for (var i = 0; i < ignite.length; i++) {
+      var was = ignite[i].classList.contains("lit"), now = drawn >= ignAt[i] - 6;
+      ignite[i].classList.toggle("lit", now);
+      if (now && !was && ignite[i] === endStar && !force) snd("chime", 1);
+    }
+    // short sparkle trail behind the tip as the thread draws
+    if (!reduced && !force && drawn > lastSparkL + 34 && drawn < total - 8) {
+      lastSparkL = drawn;
+      if (main.querySelectorAll(".spark").length < 14) {
+        var sp = document.createElement("i"); sp.className = "spark"; sp.setAttribute("aria-hidden", "true");
+        sp.style.setProperty("--sx", (p.x + (Math.random() * 8 - 4)).toFixed(1) + "px");
+        sp.style.setProperty("--sy", (p.y + (Math.random() * 8 - 4)).toFixed(1) + "px");
+        sp.style.setProperty("--dx", (Math.random() * 16 - 8).toFixed(1) + "px");
+        sp.style.setProperty("--dy", (Math.random() * 14 + 4).toFixed(1) + "px");
+        main.appendChild(sp); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 1150);
+      }
+    } else if (drawn < lastSparkL) lastSparkL = drawn;
   }
 
   var rebuildT;
