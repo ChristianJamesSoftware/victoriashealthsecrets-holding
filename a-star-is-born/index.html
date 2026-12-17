@@ -117,7 +117,29 @@
         <svg class="emblem" viewBox="0 0 172 220" aria-hidden="true"><path class="finale-star" d="M98.0,44.0 Q98.858,56.142 111.0,57.0 Q98.858,57.858 98.0,70.0 Q97.142,57.858 85.0,57.0 Q97.142,56.142 98.0,44.0Z"/></svg>
       </div>
       <p class="finale-text q-title" id="finaleText" tabindex="-1">Your star is rising.</p>
+      <p class="finale-close" id="finaleClose" tabindex="-1">Your answers are on their way. The next chapter of your story is already being written.</p>
       <button type="button" class="btn finale-next" id="finaleNext">See your answers</button>
+    </section>
+
+    <!-- Preparing: her colours keep flowing while the first preview is made -->
+    <section id="preparing" class="screen preparing" hidden aria-labelledby="prepTitle">
+      <canvas class="prep-canvas" id="prepCanvas" aria-hidden="true"></canvas>
+      <div class="prep-veil" aria-hidden="true"></div>
+      <div class="prep-emblem" id="prepEmblem">
+        <svg class="emblem" viewBox="0 0 172 220" aria-hidden="true"><use href="#emblem-oval-v"/></svg>
+        <span class="prep-glow" aria-hidden="true"></span>
+        <svg class="emblem prep-star-svg" viewBox="0 0 172 220" aria-hidden="true"><path class="prep-star" d="M98.0,44.0 Q98.858,56.142 111.0,57.0 Q98.858,57.858 98.0,70.0 Q97.142,57.858 85.0,57.0 Q97.142,56.142 98.0,44.0Z"/></svg>
+      </div>
+      <div class="prep-copy" id="prepCopy">
+        <p class="prep-title" id="prepTitle" tabindex="-1">Your brand is being shaped from your own words.</p>
+        <p class="prep-count" id="prepCount">Your first preview will be ready in about <span class="prep-time" id="prepTime">30:00</span></p>
+      </div>
+      <div class="prep-ready" id="prepReady" role="status" aria-live="polite">
+        <p class="prep-ready-title" id="prepReadyTitle" tabindex="-1">Your preview is ready</p>
+        <p class="prep-ready-sub" id="prepReadySub"></p>
+        <a class="btn" id="prepReadyBtn" href="#">See your preview</a>
+      </div>
+      <button type="button" class="btn-link prep-answers" id="prepAnswers">See your answers</button>
     </section>
 
     <!-- Summary -->
@@ -144,6 +166,7 @@
         <ol class="sum-list" id="sumList"></ol>
 
         <div class="sum-footer">
+          <button type="button" class="btn-link" id="prepBackBtn" hidden>Return to your star</button>
           <button type="button" class="btn-link" id="editBtn">Go back and change something</button>
           <button type="button" class="btn-link muted" id="resetBtn">Start again</button>
         </div>

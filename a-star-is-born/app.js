@@ -29,6 +29,7 @@
     s.answers = s.answers && typeof s.answers === "object" ? s.answers : {};
     s.step = typeof s.step === "number" ? s.step : 0;
     s.muted = !!s.muted;
+    s.sentAt = typeof s.sentAt === "number" ? s.sentAt : 0;
     return s;
   }
   var state = loadSaved() || blank();
@@ -235,7 +236,8 @@
       if (state.muted) { fadeTo(0, 0.8); }
       else { if (ctx.state === "suspended") ctx.resume(); fadeTo(LEVEL, 2.5); }
     });
-    return { start: start, chime: chime };
+    function resume() { if (ctx && ctx.state === "suspended" && !state.muted) ctx.resume(); }
+    return { start: start, chime: chime, resume: resume };
   })();
 
   /* ---------- Opening: blank pause, typed line, then the emblem ---------- */
@@ -586,6 +588,7 @@
     var reveal = function () { show(sumScreen); window.scrollTo(0, 0); setTimeout(function () { $("sumTitle").focus({ preventScroll: true }); }, 60); };
     if (!qScreen.hidden) hide(qScreen, reveal);
     else if (!finaleScreen.hidden) hide(finaleScreen, reveal);
+    else if (!prepScreen.hidden) { stopPreparing(); hide(prepScreen, reveal); }
     else if (!stage.hidden) { stage.hidden = true; reveal(); }
     else reveal();
   }
@@ -597,9 +600,11 @@
   }
   function openFinale() {
     state.step = QS.length + 1; save();
+    doSend(true); // quietly send her answers once she reaches the end
     var dots = $("finaleDots");
     dots.innerHTML = "";
-    finaleScreen.classList.remove("gather", "lit", "spoken", "done");
+    finaleScreen.classList.remove("gather", "lit", "spoken", "closing", "done");
+    finaleClosed = false;
     var fav = state.colours[0] || "#B8976A";
     finaleScreen.style.setProperty("--fav", fav);
     finaleScreen.style.setProperty("--fav-rgb", hexRgb(fav));
@@ -638,14 +643,24 @@
       setTimeout(function () { finaleScreen.classList.add("gather"); }, t0);
       setTimeout(function () { finaleScreen.classList.add("lit"); Sound.chime(1.4); }, t0 + (reduceMotion ? 400 : 2600));
       setTimeout(function () { finaleScreen.classList.add("spoken"); $("finaleText").focus({ preventScroll: true }); }, t0 + (reduceMotion ? 800 : 4000));
-      setTimeout(function () { finaleScreen.classList.add("done"); }, t0 + (reduceMotion ? 1400 : 6000));
+      setTimeout(function () { finaleScreen.classList.add("closing"); $("finaleClose").focus({ preventScroll: true }); }, t0 + (reduceMotion ? 1600 : 7400));
+      setTimeout(function () { finaleClosed = true; afterFinale(); }, t0 + (reduceMotion ? 2600 : 11400));
     };
     if (!qScreen.hidden) hide(qScreen, reveal); else reveal();
+  }
+  var finaleClosed = false;
+  // Once the closing line has had its moment: on to the preparing stage if her
+  // answers reached Chris, otherwise offer the summary (where she can retry).
+  function afterFinale() {
+    if (!finaleClosed || finaleScreen.hidden || sending) return;
+    if (state.sentAt) openPreparing();
+    else finaleScreen.classList.add("done");
   }
   $("finaleNext").addEventListener("click", openSummary);
 
   function renderSummary() {
-    if (store && saveOk) $("sumNote").textContent = "Your answers are saved on this device as you go. Send them to Chris whenever you are ready, or download a copy to keep.";
+    refreshSumNote();
+    $("prepBackBtn").hidden = !state.sentAt;
     refreshSend();
     var ul = $("sumColours");
     ul.innerHTML = "";
@@ -767,7 +782,7 @@
 
   /* ---------- Send to Chris (FormSubmit AJAX) ---------- */
   var SEND_URL = "https://formsubmit.co/ajax/chris@urney.co.uk";
-  var sending = false;
+  var sending = false, sendFailed = false;
   function sendPayload() {
     var d = exportData();
     var data = {
@@ -793,6 +808,15 @@
     return JSON.stringify(d);
   }
   function sentNow() { return !!state.sentPrint && state.sentPrint === fingerprint(); }
+  var SUM_NOTE_DEFAULT = null;
+  function refreshSumNote() {
+    var el = $("sumNote");
+    if (SUM_NOTE_DEFAULT == null) SUM_NOTE_DEFAULT = el.textContent;
+    el.classList.toggle("sent", sentNow());
+    if (sentNow()) el.textContent = "Your answers have been sent, and your brand is now being shaped from your own words. You'll see the first ideas soon.";
+    else if (store && saveOk) el.textContent = "Your answers are saved on this device as you go. Send them to Chris whenever you are ready, or download a copy to keep.";
+    else el.textContent = SUM_NOTE_DEFAULT;
+  }
   function setSend(label, msg, cls) {
     var b = $("sendBtn"), n = $("sendNote");
     b.textContent = label;
@@ -801,26 +825,34 @@
   }
   function refreshSend() {
     if (sending) return;
-    $("sendBtn").disabled = false;
-    $("sendBtn").removeAttribute("aria-busy");
-    if (sentNow()) setSend("Send again", "Sent to Chris. Thank you.", "ok");
+    var sb = $("sendBtn"), isSent = sentNow();
+    sb.disabled = isSent;
+    sb.removeAttribute("aria-busy");
+    sb.classList.toggle("is-sent", isSent);
+    if (isSent) setSend("Sent", "Sent to Chris. Thank you.", "ok");
+    else if (sendFailed) setSend("Send to Chris", "That didn't send. Please try again, or use Download my answers.", "err");
     else if (state.sentPrint) setSend("Send to Chris", "You have changed something since you last sent your answers. Send again whenever you are ready.", "");
     else setSend("Send to Chris", "", "");
   }
-  $("sendBtn").addEventListener("click", function () {
+  function doSend(silent) {
     if (sending) return;
+    if (silent && sentNow()) return; // identical answers already sent
     sending = true;
     var b = $("sendBtn");
     b.disabled = true; b.setAttribute("aria-busy", "true");
-    setSend("Sending\u2026", "Sending your answers to Chris\u2026", "");
+    b.classList.remove("is-sent");
+    setSend("Sending\u2026", silent ? "" : "Sending your answers to Chris\u2026", "");
     var print = fingerprint();
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
     var done = function (ok) {
       clearTimeout(timer); sending = false;
-      b.disabled = false; b.removeAttribute("aria-busy");
-      if (ok) { state.sentPrint = print; save(); setSend("Send again", "Sent to Chris. Thank you.", "ok"); }
-      else setSend("Send to Chris", "That didn't send. Please try again, or use Download my answers.", "err");
+      sendFailed = !ok;
+      if (ok) { state.sentPrint = print; if (!state.sentAt) state.sentAt = Date.now(); save(); }
+      refreshSend();
+      refreshSumNote();
+      $("prepBackBtn").hidden = !state.sentAt;
+      afterFinale();
     };
     try {
       fetch(SEND_URL, {
@@ -834,6 +866,155 @@
         });
       }, function () { done(false); });
     } catch (e) { done(false); }
+  }
+  $("sendBtn").addEventListener("click", function () { doSend(false); });
+
+  /* ---------- Preparing: her colours keep flowing while the preview is made ---------- */
+  var prepScreen = $("preparing");
+  var PREP_MINUTES = 30;
+  var STATUS_URL = "/status.json";
+  var prep = { raf: 0, tick: 0, poll: 0, parts: [], ready: false, gather: 0, last: 0 };
+  function prepColours() {
+    return state.colours.length ? state.colours.slice() : ["#B8976A", "#D8C7A8", "#A88B66", "#E6DCCB", "#C9B08A"];
+  }
+  function openPreparing() {
+    var fav = state.colours[0] || "#B8976A";
+    prepScreen.style.setProperty("--fav", fav);
+    prepScreen.style.setProperty("--fav-rgb", hexRgb(fav));
+    prepScreen.classList.remove("ready", "flowing");
+    prep.ready = false; prep.gather = 0;
+    var reveal = function () {
+      show(prepScreen);
+      window.scrollTo(0, 0);
+      startFlow();
+      updateCountdown();
+      clearInterval(prep.tick); prep.tick = setInterval(updateCountdown, 1000);
+      clearInterval(prep.poll); prep.poll = setInterval(checkStatus, 60000);
+      checkStatus();
+      setTimeout(function () { prepScreen.classList.add("flowing"); $("prepTitle").focus({ preventScroll: true }); }, 80);
+    };
+    if (!finaleScreen.hidden) hide(finaleScreen, reveal);
+    else if (!sumScreen.hidden) hide(sumScreen, reveal);
+    else if (!stage.hidden) { stage.hidden = true; reveal(); }
+    else reveal();
+  }
+  function stopPreparing() {
+    cancelAnimationFrame(prep.raf); prep.raf = 0;
+    clearInterval(prep.tick); clearInterval(prep.poll);
+  }
+  function updateCountdown() {
+    if (prep.ready) return;
+    var left = Math.round((state.sentAt + PREP_MINUTES * 60000 - Date.now()) / 1000);
+    var c = $("prepCount");
+    if (left <= 0) {
+      if (!c.classList.contains("late")) { c.classList.add("late"); c.textContent = "Almost there. Thank you for your patience."; }
+      return;
+    }
+    var m = Math.floor(left / 60), sec = left % 60;
+    $("prepTime").textContent = (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
+  function safeUrl(u) {
+    if (typeof u !== "string" || !u) return null;
+    if (u.charAt(0) === "/" && u.charAt(1) !== "/") return u;
+    try { var x = new URL(u, location.href); if (x.origin === location.origin) return x.href; } catch (e) {}
+    return null;
+  }
+  function checkStatus() {
+    if (prep.ready || typeof fetch !== "function") return;
+    fetch(STATUS_URL + "?t=" + Date.now(), { cache: "no-store", headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.ready === true && safeUrl(j.url)) showReady(j); })
+      .catch(function () {});
+  }
+  function showReady(j) {
+    if (prep.ready) return;
+    prep.ready = true;
+    clearInterval(prep.tick); clearInterval(prep.poll);
+    $("prepReadyBtn").href = safeUrl(j.url);
+    $("prepReadySub").textContent = typeof j.title === "string" ? j.title : "";
+    prep.gather = performance.now();
+    if (reduceMotion && !prep.raf) drawFlow(prep.gather);
+    prepScreen.classList.add("ready");
+    Sound.chime(1.4);
+    setTimeout(function () { $("prepReadyTitle").focus({ preventScroll: true }); }, reduceMotion ? 400 : 2600);
+  }
+  $("prepAnswers").addEventListener("click", openSummary);
+  $("prepBackBtn").addEventListener("click", openPreparing);
+
+  // A calm field of dots, each drifting on its own slow orbit around the V
+  var cvs = $("prepCanvas"), cx2 = cvs.getContext ? cvs.getContext("2d") : null;
+  function sizeCanvas() {
+    if (!cx2) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    cvs.width = Math.round(window.innerWidth * dpr); cvs.height = Math.round(window.innerHeight * dpr);
+    cx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function buildParts() {
+    var cols = prepColours(), n = Math.max(48, cols.length), parts = [];
+    for (var i = 0; i < n; i++) {
+      var rnd = function () { return Math.random(); };
+      parts.push({
+        c: cols[i % cols.length],
+        a: (i / n) * Math.PI * 2 + rnd() * 0.3,
+        w: (0.018 + rnd() * 0.03) * (i % 5 === 0 ? -1 : 1),
+        r: 0.64 + rnd() * 0.42,
+        rw: 0.04 + rnd() * 0.07, rf: 0.05 + rnd() * 0.08, rp: rnd() * 6.3,
+        jx: rnd() * 6.3, jy: rnd() * 6.3, jf: 0.07 + rnd() * 0.08,
+        s: 5 + rnd() * 9,
+        o: 0.55 + rnd() * 0.35
+      });
+    }
+    prep.parts = parts;
+  }
+  function drawFlow(now) {
+    if (!cx2) return;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var er = $("prepEmblem").getBoundingClientRect();
+    var cxp = er.left + er.width / 2 || vw / 2, cyp = er.top + er.height / 2 || vh * 0.42;
+    var sx = vw * (vw < vh ? 0.56 : 0.47), sy = vh * 0.46;
+    // keep the words clear: dots soften to almost nothing as they pass behind them
+    var cr = $(prep.ready ? "prepReady" : "prepCopy").getBoundingClientRect();
+    var bx0 = Math.min(er.left, cr.left) - 18, bx1 = Math.max(er.right, cr.right) + 18;
+    var by0 = er.top - 18, by1 = Math.max(er.bottom, cr.bottom) + 18;
+    var t = now / 1000;
+    var g = 0;
+    if (prep.gather) g = reduceMotion ? 1 : Math.min(1, (now - prep.gather) / 2600);
+    var ge = g < 0.5 ? 2 * g * g : 1 - Math.pow(-2 * g + 2, 2) / 2;
+    var ty = -(er.height || 84) * 0.24;
+    cx2.clearRect(0, 0, vw, vh);
+    prep.parts.forEach(function (p) {
+      var ang = p.a + (reduceMotion ? 0 : t * p.w);
+      var rr = p.r + (reduceMotion ? 0 : Math.sin(t * p.rf + p.rp) * p.rw);
+      var x = cxp + Math.cos(ang) * rr * sx + (reduceMotion ? 0 : Math.sin(t * p.jf + p.jx) * 14);
+      var y = cyp + Math.sin(ang) * rr * sy + (reduceMotion ? 0 : Math.cos(t * p.jf + p.jy) * 12);
+      if (ge) { x += (cxp + er.width * 0.07 - x) * ge; y += (cyp + ty - y) * ge; }
+      var size = p.s * (1 - ge * 0.85);
+      var dx = Math.max(bx0 - x, 0, x - bx1), dy = Math.max(by0 - y, 0, y - by1);
+      var clear = Math.min(1, 0.1 + Math.sqrt(dx * dx + dy * dy) / 70);
+      cx2.globalAlpha = p.o * (1 - ge) * clear;
+      cx2.fillStyle = p.c;
+      cx2.beginPath(); cx2.arc(x, y, size, 0, Math.PI * 2); cx2.fill();
+    });
+    cx2.globalAlpha = 1;
+    return g;
+  }
+  function startFlow() {
+    if (!cx2) return;
+    sizeCanvas(); buildParts();
+    cancelAnimationFrame(prep.raf); prep.raf = 0;
+    if (reduceMotion) { drawFlow(performance.now()); return; }
+    var loop = function (now) {
+      prep.raf = requestAnimationFrame(loop);
+      if (document.hidden || now - prep.last < 33) return; // about 30 frames a second is plenty
+      prep.last = now;
+      var g = drawFlow(now);
+      if (g >= 1) { cancelAnimationFrame(prep.raf); prep.raf = 0; }
+    };
+    prep.raf = requestAnimationFrame(loop);
+  }
+  window.addEventListener("resize", function () {
+    if (prepScreen.hidden) return;
+    sizeCanvas(); if (!prep.raf) drawFlow(performance.now());
   });
 
   /* ---------- Reset ---------- */
@@ -848,4 +1029,14 @@
     state.downloaded = true;
     window.location.reload();
   });
+
+  // Returning after her answers were sent: straight back to the preparing stage
+  if (state.sentAt) {
+    introTimers.forEach(clearTimeout);
+    arrived = true; noteStarted = true;
+    openPreparing();
+    Sound.start();
+    var wake = function () { Sound.resume(); document.removeEventListener("pointerdown", wake); document.removeEventListener("keydown", wake); };
+    document.addEventListener("pointerdown", wake); document.addEventListener("keydown", wake);
+  }
 })();
