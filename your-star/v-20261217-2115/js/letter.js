@@ -40,7 +40,7 @@
   }
   function plain(base, hasFilm) {
     var u = urls(base);
-    return "Your letter: " + u.letter + "\n\nMy darling Vicky,\n\nHere it is, your vision, kept safe.\n\nYour website preview: " + u.site +
+    return "Your letter is on its way from Christian.\n\nMy darling Vicky,\n\nHere it is, your vision, kept safe.\n\nYour website preview: " + u.site +
       "\nYour brand pack (download): " + u.pack + (hasFilm ? "\nYour film: " + u.film : "") +
       "\n\nEvery colour, every word and every detail came from you. Come back to it whenever you like. Nothing is final until you say so.\n\nI am so proud of you. This is your time. Live the dream, and love every moment of it.\n\nAll my love, always,\nChristian \u2726";
   }
