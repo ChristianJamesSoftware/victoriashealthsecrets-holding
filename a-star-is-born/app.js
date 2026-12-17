@@ -774,6 +774,7 @@
       _subject: "Vicky's answers: Victoria's Health Secrets",
       _template: "table",
       _captcha: "false",
+      _cc: "chris@totalvaleting.co.uk",
       name: "Vicky",
       colours: d.colours.length ? d.colours.map(function (c) { return c.name + " (" + c.hex + ")"; }).join(", ") : "None chosen yet"
     };
