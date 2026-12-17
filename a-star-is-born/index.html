@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F7F4EE">
+  <title>A few gentle questions</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 220'%3E%3Cellipse cx='86' cy='110' rx='74.5' ry='98.5' fill='%23F7F4EE' stroke='%232F2B28' stroke-width='8'/%3E%3Cpath d='M98,44 Q98.9,56.1 111,57 Q98.9,57.9 98,70 Q97.1,57.9 85,57 Q97.1,56.1 98,44Z' fill='%23B8976A'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/CG-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/SpecialElite.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Jost-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Reusable emblem: oval with italic V and the brass four-point star -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="emblem-oval-v" viewBox="0 0 172 220">
+        <ellipse cx="86" cy="110" rx="74.5" ry="98.5" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M85.474 149.876 70.966 82.792Q69.974 77.956 68.238 75.972Q66.502 73.988 63.278 73.988Q63.03 73.988 63.03 73.244Q63.03 72.5 63.278 72.5Q65.51 72.5 68.052 72.686Q70.594 72.872 72.826 72.872Q76.794 72.872 79.77 72.686Q82.746 72.5 85.226 72.5Q85.722 72.5 85.722 73.244Q85.722 73.988 85.226 73.988Q81.382 73.988 79.336 75.538Q77.29 77.088 78.282 81.552L91.55 141.692L86.714 147.148L120.07 82.792Q122.426 78.204 121.062 76.096Q119.698 73.988 113.994 73.988Q113.622 73.988 113.622 73.244Q113.622 72.5 113.994 72.5Q116.474 72.5 118.892 72.686Q121.31 72.872 125.278 72.872Q128.254 72.872 130.176 72.686Q132.098 72.5 134.95 72.5Q135.446 72.5 135.446 73.244Q135.446 73.988 134.95 73.988Q132.842 73.988 130.734 74.732Q128.626 75.476 126.642 77.46Q124.658 79.444 122.55 83.536L88.202 149.876Q87.83 150.372 86.714 150.372Q85.598 150.372 85.474 149.876Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="emblem-star" viewBox="0 0 172 220">
+        <path d="M98.0,44.0 Q98.858,56.142 111.0,57.0 Q98.858,57.858 98.0,70.0 Q97.142,57.858 85.0,57.0 Q97.142,56.142 98.0,44.0Z" fill="#B8976A"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main id="app">
+    <!-- Bloom stage: emblem at dead centre, palette grows outward from it -->
+    <section id="stage" class="stage" aria-label="Welcome">
+      <div class="wash" aria-hidden="true"></div>
+
+      <header class="colour-head" id="colourHead">
+        <p class="eyebrow">1 of <span data-total></span></p>
+        <h1 class="q-title" id="colourTitle">Choose the colours that you like.</h1>
+        <p class="q-prompt">Tap as many or as few as you wish. There are no right answers.</p>
+        <button type="button" class="btn-link carry" id="carryBtn" hidden>Carry on where you left off</button>
+        <button type="button" class="btn-link resume" id="resumeBtn" aria-label="Carry on from a saved file">Load saved file</button>
+        <p class="resume-note" id="resumeNote" aria-live="polite"></p>
+      </header>
+
+      <div class="palette" id="palette" role="group" aria-labelledby="colourTitle"></div>
+
+      <p class="typed" id="typed" aria-label="A star is born"><span class="typed-box" aria-hidden="true"><span class="typed-ghost">A star is born</span><span class="typed-live"><span class="typed-text" id="typedText"></span><span class="caret"></span></span></span></p>
+
+      <div class="note" id="note" aria-live="polite">
+        <p class="note-line">Everything you've learned has led to this moment. Now it's your turn to shine.</p>
+        <p class="note-sign">Love, Chris</p>
+      </div>
+
+      <div class="emblem-wrap" id="emblemWrap">
+        <svg class="emblem" viewBox="0 0 172 220" aria-hidden="true" focusable="false"><use href="#emblem-oval-v"/></svg>
+        <span class="star-glow" aria-hidden="true"></span>
+        <svg class="emblem emblem-star" viewBox="0 0 172 220" aria-hidden="true" focusable="false"><use href="#emblem-star"/></svg>
+        <button class="star-hit" id="starBtn" type="button" aria-label="Begin. Tap the star" tabindex="-1"></button>
+      </div>
+      <p class="hint" id="hint" aria-hidden="true">tap the star</p>
+
+      <footer class="tray" id="tray">
+        <div class="tray-inner">
+          <div class="tray-picks" id="trayPicks" aria-live="polite">
+            <span class="tray-empty" id="trayEmpty">Your colours will gather here</span>
+          </div>
+          <div class="tray-actions">
+            <button type="button" class="btn" id="colourNext">Continue</button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Question screen -->
+    <section id="questions" class="screen" hidden aria-live="polite">
+      <div class="top-bar">
+        <button type="button" class="btn-back" id="backBtn" aria-label="Back to the previous question">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Back</span>
+        </button>
+        <svg class="mini-emblem" viewBox="0 0 172 220" aria-hidden="true"><use href="#emblem-oval-v"/><use href="#emblem-star"/></svg>
+        <span class="progress-label" id="progressLabel"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+      <form class="q-card" id="qForm" novalidate>
+        <div class="q-inner" id="qInner">
+          <h2 class="q-title" id="qTitle" tabindex="-1"></h2>
+          <p class="q-prompt" id="qPrompt"></p>
+          <div class="chips" id="qChips" role="group" aria-label="Optional words"></div>
+          <div id="qField"></div>
+          <p class="saved-note" id="savedNote" aria-live="polite"></p>
+        </div>
+        <div class="q-actions">
+          <button type="button" class="btn-link" id="skipBtn">Skip for now</button>
+          <button type="submit" class="btn" id="nextBtn">Continue</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Pause before the questions -->
+    <section id="pause" class="screen pause" hidden>
+      <div class="pause-inner">
+        <svg class="pause-emblem" viewBox="0 0 172 220" aria-hidden="true"><use href="#emblem-oval-v"/><use href="#emblem-star"/></svg>
+        <h2 class="q-title pause-title" id="pauseTitle" tabindex="-1">This part is all about you.<br>Take your time.</h2>
+        <div class="pause-actions">
+          <button type="button" class="btn-link" id="pauseBack">Back to the colours</button>
+          <button type="button" class="btn" id="pauseNext">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finale: colours gather back to the V -->
+    <section id="finale" class="screen finale" hidden aria-labelledby="finaleText">
+      <div class="finale-dots" id="finaleDots" aria-hidden="true"></div>
+      <div class="finale-emblem" id="finaleEmblem">
+        <svg class="emblem" viewBox="0 0 172 220" aria-hidden="true"><use href="#emblem-oval-v"/></svg>
+        <span class="finale-glow" aria-hidden="true"></span>
+        <svg class="emblem" viewBox="0 0 172 220" aria-hidden="true"><path class="finale-star" d="M98.0,44.0 Q98.858,56.142 111.0,57.0 Q98.858,57.858 98.0,70.0 Q97.142,57.858 85.0,57.0 Q97.142,56.142 98.0,44.0Z"/></svg>
+      </div>
+      <p class="finale-text q-title" id="finaleText" tabindex="-1">Your star is rising.</p>
+      <button type="button" class="btn finale-next" id="finaleNext">See your answers</button>
+    </section>
+
+    <!-- Summary -->
+    <section id="summary" class="screen summary" hidden>
+      <div class="sum-inner">
+        <svg class="sum-emblem" viewBox="0 0 172 220" aria-hidden="true"><use href="#emblem-oval-v"/><use href="#emblem-star"/></svg>
+        <h2 class="q-title sum-title" tabindex="-1" id="sumTitle">Thank you, Vicky.</h2>
+        <p class="sum-lead">Every answer here is yours, exactly as you wrote it. Nothing has been decided yet. This is simply the beginning.</p>
+
+        <div class="sum-actions">
+          <button type="button" class="btn" id="dlTxt">Download my answers</button>
+          <button type="button" class="btn btn-ghost" id="dlJson">Download as JSON</button>
+          <button type="button" class="btn-link" id="copyBtn">Copy my answers</button>
+        </div>
+        <p class="sum-note" id="sumNote">This preview does not keep your answers once the page is closed, so please download them before you leave. The download is also the easiest way to share them back. To carry on another time, choose "Load saved file" at the top of the colour screen and select the JSON download.</p>
+        <p class="saved-note" id="dlNote" aria-live="polite"></p>
+
+        <h3 class="sum-h">Your colours</h3>
+        <ul class="sum-colours" id="sumColours"></ul>
+
+        <h3 class="sum-h">Your answers</h3>
+        <ol class="sum-list" id="sumList"></ol>
+
+        <div class="sum-footer">
+          <button type="button" class="btn-link" id="editBtn">Go back and change something</button>
+          <button type="button" class="btn-link muted" id="resetBtn">Start again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sound toggle, shown once sound has started -->
+    <button type="button" class="sound-btn" id="soundBtn" hidden aria-pressed="false" aria-label="Mute sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-on"><path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M14.8 9.2a4 4 0 0 1 0 5.6M17 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-off"><path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M15 9.5l5 5M20 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+
+    <!-- In-page confirm dialog -->
+    <div class="dialog" id="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <div class="dialog-card">
+        <p class="dialog-title" id="dlgTitle">Start again from the beginning?</p>
+        <p class="dialog-body">This clears your colours and answers from this page. You may wish to download them first.</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" id="dlgCancel">Keep my answers</button>
+          <button type="button" class="btn" id="dlgOk">Start again</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
