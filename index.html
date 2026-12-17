@@ -2,55 +2,39 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Victoria's Health Secrets | Wellbeing from the inside out</title>
-<meta name="description" content="Victoria's Health Secrets: natural health, everyday wellbeing and feng shui, for women who want to feel well in body, mind and home. Launching soon.">
-<meta property="og:title" content="Victoria's Health Secrets">
-<meta property="og:description" content="Wellbeing from the inside out. Launching soon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Victoria's Health Secrets</title>
+<meta name="theme-color" content="#F7F4EE">
 <link rel="icon" href="assets/favicon.png">
+<link rel="preload" href="assets/special-elite-teaser.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:CG;src:url(assets/CG-400.ttf);font-weight:400;font-display:swap}
-@font-face{font-family:CG;src:url(assets/CG-Italic-400.ttf);font-style:italic;font-display:swap}
-@font-face{font-family:Jost;src:url(assets/Jost-300.ttf);font-weight:300;font-display:swap}
-@font-face{font-family:Jost;src:url(assets/Jost-400.ttf);font-weight:400;font-display:swap}
-:root{--petrol:#1E4A57;--deep:#143640;--avio:#8EA6AE;--mist:#C9D6D9;--pearl:#F4F1EC;--brass:#B8976A}
+@font-face{font-family:"Special Elite";src:url(assets/special-elite-teaser.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--deep)}
-body{font-family:Jost,system-ui,sans-serif;font-weight:300;color:var(--pearl);min-height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
- background:radial-gradient(80% 70% at 50% 40%, rgba(30,74,87,1) 0%, rgba(20,54,64,1) 100%);position:relative;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;background:url(assets/loshu-transparent-avio.svg) center/150px;opacity:.12;pointer-events:none;
- -webkit-mask-image:radial-gradient(70% 60% at 50% 45%, transparent 30%, #000 100%);mask-image:radial-gradient(70% 60% at 50% 45%, transparent 30%, #000 100%)}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(2.5rem,7vw,5rem) 1.5rem 2rem;position:relative}
-.logo{width:clamp(220px,32vw,340px);height:auto;margin-bottom:clamp(2rem,5vw,3.2rem)}
-@media (prefers-reduced-motion:no-preference){.logo{animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both}.fade{animation:rise 1.6s .35s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
-.eyebrow{font-weight:400;font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:var(--brass);margin-bottom:1.2rem}
-h1{font-family:CG,Georgia,serif;font-weight:400;font-size:clamp(2.2rem,5.6vw,3.9rem);line-height:1.08;max-width:18ch;margin:0 auto}
-h1 em{color:var(--mist);display:block}
-.lede{max-width:36rem;margin:1.6rem auto 0;font-size:clamp(1rem,1.5vw,1.12rem);line-height:1.75;color:var(--mist)}
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.5rem);max-width:44rem;margin:clamp(2.4rem,5vw,3.4rem) auto 0;list-style:none;text-align:left}
-.pillars li{border-top:1px solid rgba(142,166,174,.45);padding-top:1rem;font-size:.95rem;line-height:1.55;color:var(--mist)}
-.pillars b{display:flex;align-items:center;gap:.5rem;font-family:CG,serif;font-weight:400;font-size:1.5rem;color:var(--pearl);margin-bottom:.35rem}
-.pillars svg{width:11px;height:11px;flex:none}
-.soon{margin-top:clamp(2.4rem,5vw,3.2rem);font-family:CG,serif;font-style:italic;font-size:1.3rem;color:var(--pearl)}
-footer{position:relative;display:flex;justify-content:space-between;gap:1rem;padding:1.6rem clamp(1.5rem,5vw,4rem);font-weight:400;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--avio)}
-@media (max-width:620px){.pillars{grid-template-columns:1fr;text-align:center}.pillars b{justify-content:center}footer{flex-direction:column;align-items:center;text-align:center}}
+html,body{height:100%}
+body{background:#F7F4EE;color:#2F2B28;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased;overflow:hidden}
+main{display:flex;flex-direction:column;align-items:center;gap:34px;padding:24px;opacity:0;animation:arrive 2400ms cubic-bezier(.45,0,.2,1) 400ms forwards}
+.emblem{position:relative;height:56px;aspect-ratio:172/220}
+.emblem svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.star{transform-origin:57% 26%;animation:pulse 3.2s cubic-bezier(.45,0,.2,1) infinite}
+.glow{position:absolute;left:57%;top:26%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+ background:radial-gradient(circle,rgba(214,186,140,.75) 0%,rgba(214,186,140,.25) 45%,rgba(214,186,140,0) 72%);
+ animation:glow 3.2s cubic-bezier(.45,0,.2,1) infinite}
+p{font-family:"Special Elite","Courier Prime","Courier New",monospace;font-size:clamp(17px,2.6vw,22px);letter-spacing:.05em;color:#3A3531;text-align:center;
+ text-shadow:0 0 .6px rgba(52,48,44,.5)}
+@keyframes arrive{to{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes glow{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.5);opacity:.9}}
+@media (prefers-reduced-motion:reduce){main{animation:none;opacity:1}.star,.glow{animation:none}.glow{opacity:.55}}
 </style>
 </head>
 <body>
 <main>
-  <img class="logo" src="assets/vhs-stacked-simple-pearl.svg" alt="Victoria's Health Secrets">
-  <div class="fade">
-    <p class="eyebrow">Coming soon</p>
-    <h1>Wellbeing from <em>the inside out.</em></h1>
-    <p class="lede">Natural health, everyday wellbeing and the quiet wisdom of feng shui, brought together so that how you feel and the home you live in can work in harmony.</p>
-    <ul class="pillars">
-      <li><b><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,4 Q53,47 96,50 Q53,53 50,96 Q47,53 4,50 Q47,47 50,4Z" fill="#B8976A"/></svg>Body</b>Simple, natural habits that support your health.</li>
-      <li><b><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,4 Q53,47 96,50 Q53,53 50,96 Q47,53 4,50 Q47,47 50,4Z" fill="#B8976A"/></svg>Mind</b>Calm, clarity and space to breathe.</li>
-      <li><b><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,4 Q53,47 96,50 Q53,53 50,96 Q47,53 4,50 Q47,47 50,4Z" fill="#B8976A"/></svg>Home</b>Feng shui to let energy flow where you live.</li>
-    </ul>
-    <p class="soon">Something lovely is rising.</p>
+  <div class="emblem" role="img" aria-label="Victoria's Health Secrets emblem">
+    <svg viewBox="0 0 172 220" aria-hidden="true"><ellipse cx="86" cy="110" rx="74.5" ry="98.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M85.474 149.876 70.966 82.792Q69.974 77.956 68.238 75.972Q66.502 73.988 63.278 73.988Q63.03 73.988 63.03 73.244Q63.03 72.5 63.278 72.5Q65.51 72.5 68.052 72.686Q70.594 72.872 72.826 72.872Q76.794 72.872 79.77 72.686Q82.746 72.5 85.226 72.5Q85.722 72.5 85.722 73.244Q85.722 73.988 85.226 73.988Q81.382 73.988 79.336 75.538Q77.29 77.088 78.282 81.552L91.55 141.692L86.714 147.148L120.07 82.792Q122.426 78.204 121.062 76.096Q119.698 73.988 113.994 73.988Q113.622 73.988 113.622 73.244Q113.622 72.5 113.994 72.5Q116.474 72.5 118.892 72.686Q121.31 72.872 125.278 72.872Q128.254 72.872 130.176 72.686Q132.098 72.5 134.95 72.5Q135.446 72.5 135.446 73.244Q135.446 73.988 134.95 73.988Q132.842 73.988 130.734 74.732Q128.626 75.476 126.642 77.46Q124.658 79.444 122.55 83.536L88.202 149.876Q87.83 150.372 86.714 150.372Q85.598 150.372 85.474 149.876Z" fill="currentColor"/></svg>
+    <span class="glow" aria-hidden="true"></span>
+    <svg class="star" viewBox="0 0 172 220" aria-hidden="true"><path d="M98.0,44.0 Q98.858,56.142 111.0,57.0 Q98.858,57.858 98.0,70.0 Q97.142,57.858 85.0,57.0 Q97.142,56.142 98.0,44.0Z" fill="#B8976A"/></svg>
   </div>
+  <p>25 December. The star rises.</p>
 </main>
-<footer><span>victoriashealthsecrets.co.uk</span><span>© 2026 Victoria's Health Secrets</span></footer>
 </body>
 </html>
