@@ -128,11 +128,13 @@
         <p class="sum-lead">Every answer here is yours, exactly as you wrote it. Nothing has been decided yet. This is simply the beginning.</p>
 
         <div class="sum-actions">
-          <button type="button" class="btn" id="dlTxt">Download my answers</button>
+          <button type="button" class="btn btn-send" id="sendBtn">Send to Chris</button>
+          <button type="button" class="btn btn-ghost" id="dlTxt">Download my answers</button>
           <button type="button" class="btn btn-ghost" id="dlJson">Download as JSON</button>
           <button type="button" class="btn-link" id="copyBtn">Copy my answers</button>
         </div>
-        <p class="sum-note" id="sumNote">This preview does not keep your answers once the page is closed, so please download them before you leave. The download is also the easiest way to share them back. To carry on another time, choose "Load saved file" at the top of the colour screen and select the JSON download.</p>
+        <p class="send-note" id="sendNote" role="status" aria-live="polite"></p>
+        <p class="sum-note" id="sumNote">This page does not keep your answers once it is closed, so please send them to Chris or download a copy before you leave. To carry on another time, choose "Load saved file" at the top of the colour screen and select the JSON download.</p>
         <p class="saved-note" id="dlNote" aria-live="polite"></p>
 
         <h3 class="sum-h">Your colours</h3>

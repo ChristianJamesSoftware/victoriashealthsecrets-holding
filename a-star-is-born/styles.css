@@ -513,3 +513,9 @@ textarea::placeholder, .three input::placeholder { color: #B9B0A7; font-style: i
   .finale-emblem svg:last-of-type, .finale-glow { animation: none; }
   .finale-text, .finale-glow::after { transition: opacity 600ms ease !important; transform: none; }
 }
+
+/* ---------- Send to Chris ---------- */
+.btn-send[disabled] { opacity: .72; cursor: progress; }
+.send-note { min-height: 22px; margin: 14px 0 0; font-size: 14px; color: var(--ink-soft, #5E5650); max-width: 56ch; transition: color 600ms ease; }
+.send-note.ok { font-family: var(--serif, "Cormorant Garamond", serif); font-style: italic; font-size: 19px; color: var(--ink); }
+.send-note.err { color: #8E4A3A; }

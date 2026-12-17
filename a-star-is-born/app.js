@@ -44,7 +44,7 @@
     });
   }
   window.addEventListener("beforeunload", function (e) {
-    if (!saveOk && hasAnything() && !state.downloaded) { e.preventDefault(); e.returnValue = ""; }
+    if (!saveOk && hasAnything() && !state.downloaded && !sentNow()) { e.preventDefault(); e.returnValue = ""; }
   });
   function ans(id) {
     if (!state.answers[id]) state.answers[id] = { text: "", chips: [], words: ["", "", ""] };
@@ -636,7 +636,8 @@
   $("finaleNext").addEventListener("click", openSummary);
 
   function renderSummary() {
-    if (store && saveOk) $("sumNote").textContent = "Your answers are saved on this device as you go. Downloading them is the easiest way to share them back.";
+    if (store && saveOk) $("sumNote").textContent = "Your answers are saved on this device as you go. Send them to Chris whenever you are ready, or download a copy to keep.";
+    refreshSend();
     var ul = $("sumColours");
     ul.innerHTML = "";
     if (!state.colours.length) {
@@ -752,6 +753,77 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { note("Copied. You can paste your answers into a message or email."); }, fallback);
     } else fallback();
+  });
+
+
+  /* ---------- Send to Chris (FormSubmit AJAX) ---------- */
+  var SEND_URL = "https://formsubmit.co/ajax/chris@urney.co.uk";
+  var sending = false;
+  function sendPayload() {
+    var d = exportData();
+    var data = {
+      _subject: "Vicky's answers: Victoria's Health Secrets",
+      _template: "table",
+      _captcha: "false",
+      name: "Vicky",
+      colours: d.colours.length ? d.colours.map(function (c) { return c.name + " (" + c.hex + ")"; }).join(", ") : "None chosen yet"
+    };
+    d.answers.forEach(function (a, i) {
+      var parts = [];
+      if (a.chosen_words && a.chosen_words.length) parts.push("Words chosen: " + a.chosen_words.join(", "));
+      if (a.words) { if (a.words.length) parts.push(a.words.join(", ")); }
+      else if (a.answer) parts.push(a.answer);
+      data[(i + 2) + ". " + a.question] = parts.length ? parts.join("\n\n") : "(left for now)";
+    });
+    data.summary = exportText();
+    return data;
+  }
+  function fingerprint() {
+    var d = exportData(); delete d.exported;
+    return JSON.stringify(d);
+  }
+  function sentNow() { return !!state.sentPrint && state.sentPrint === fingerprint(); }
+  function setSend(label, msg, cls) {
+    var b = $("sendBtn"), n = $("sendNote");
+    b.textContent = label;
+    n.textContent = msg || "";
+    n.className = "send-note" + (cls ? " " + cls : "");
+  }
+  function refreshSend() {
+    if (sending) return;
+    $("sendBtn").disabled = false;
+    $("sendBtn").removeAttribute("aria-busy");
+    if (sentNow()) setSend("Send again", "Sent to Chris. Thank you.", "ok");
+    else if (state.sentPrint) setSend("Send to Chris", "You have changed something since you last sent your answers. Send again whenever you are ready.", "");
+    else setSend("Send to Chris", "", "");
+  }
+  $("sendBtn").addEventListener("click", function () {
+    if (sending) return;
+    sending = true;
+    var b = $("sendBtn");
+    b.disabled = true; b.setAttribute("aria-busy", "true");
+    setSend("Sending\u2026", "Sending your answers to Chris\u2026", "");
+    var print = fingerprint();
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+    var done = function (ok) {
+      clearTimeout(timer); sending = false;
+      b.disabled = false; b.removeAttribute("aria-busy");
+      if (ok) { state.sentPrint = print; save(); setSend("Send again", "Sent to Chris. Thank you.", "ok"); }
+      else setSend("Send to Chris", "That didn't send. Please try again, or use Download my answers.", "err");
+    };
+    try {
+      fetch(SEND_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(sendPayload()),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          done(r.ok && (j.success === true || j.success === "true"));
+        });
+      }, function () { done(false); });
+    } catch (e) { done(false); }
   });
 
   /* ---------- Reset ---------- */
