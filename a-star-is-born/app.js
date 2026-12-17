@@ -607,29 +607,38 @@
     var R = Math.min(vw, vh) * 0.34;
     var eh = $("finaleEmblem").offsetHeight || 64;
     var tx = eh * (172 / 220) * 0.07, ty = -eh * 0.24; // star offset from emblem centre
-    var n = state.colours.length;
-    state.colours.forEach(function (hex, i) {
-      var d = document.createElement("span");
-      d.className = "fdot";
-      var ang = -Math.PI / 2 + (i / Math.max(n, 1)) * Math.PI * 2;
-      var size = Math.max(18, Math.min(40, R * 0.22));
-      d.style.setProperty("--c", hex);
-      d.style.setProperty("--s", size + "px");
-      d.style.setProperty("--x", (Math.cos(ang) * R).toFixed(1) + "px");
-      d.style.setProperty("--y", (Math.sin(ang) * R).toFixed(1) + "px");
-      d.style.setProperty("--tx", tx.toFixed(1) + "px");
-      d.style.setProperty("--ty", ty.toFixed(1) + "px");
-      d.style.setProperty("--d", Math.round(i * (reduceMotion ? 0 : 900 / Math.max(n, 1))) + "ms");
-      dots.appendChild(d);
+    // A full field of her colours, repeated in rotation (brass tones if none chosen)
+    var picked = state.colours.length ? state.colours.slice() : ["#B8976A", "#D8C7A8", "#A88B66", "#E6DCCB", "#C9B08A"];
+    var n = picked.length;
+    var RINGS_F = [{ count: Math.max(36, n), r: 1 }, { count: 24, r: 0.72 }];
+    var size = Math.max(10, Math.min(26, R * 0.12));
+    var k = 0;
+    RINGS_F.forEach(function (ring, h) {
+      for (var i = 0; i < ring.count; i++) {
+        var d = document.createElement("span");
+        d.className = "fdot";
+        var frac = i / ring.count;
+        var ang = -Math.PI / 2 + (h ? Math.PI / ring.count : 0) + frac * Math.PI * 2;
+        var rad = R * ring.r;
+        var sz = h ? size * 0.82 : size;
+        d.style.setProperty("--c", picked[k % n]); k++;
+        d.style.setProperty("--s", sz.toFixed(1) + "px");
+        d.style.setProperty("--x", (Math.cos(ang) * rad).toFixed(1) + "px");
+        d.style.setProperty("--y", (Math.sin(ang) * rad).toFixed(1) + "px");
+        d.style.setProperty("--tx", tx.toFixed(1) + "px");
+        d.style.setProperty("--ty", ty.toFixed(1) + "px");
+        d.style.setProperty("--d", Math.round(reduceMotion ? 0 : frac * 1100 + h * 160) + "ms");
+        dots.appendChild(d);
+      }
     });
     var reveal = function () {
       show(finaleScreen);
       window.scrollTo(0, 0);
       var t0 = reduceMotion ? 300 : 1800;
       setTimeout(function () { finaleScreen.classList.add("gather"); }, t0);
-      setTimeout(function () { finaleScreen.classList.add("lit"); Sound.chime(1.4); }, t0 + (reduceMotion ? 400 : (n ? 2600 : 600)));
-      setTimeout(function () { finaleScreen.classList.add("spoken"); $("finaleText").focus({ preventScroll: true }); }, t0 + (reduceMotion ? 800 : (n ? 4000 : 1800)));
-      setTimeout(function () { finaleScreen.classList.add("done"); }, t0 + (reduceMotion ? 1400 : (n ? 6000 : 3800)));
+      setTimeout(function () { finaleScreen.classList.add("lit"); Sound.chime(1.4); }, t0 + (reduceMotion ? 400 : 2600));
+      setTimeout(function () { finaleScreen.classList.add("spoken"); $("finaleText").focus({ preventScroll: true }); }, t0 + (reduceMotion ? 800 : 4000));
+      setTimeout(function () { finaleScreen.classList.add("done"); }, t0 + (reduceMotion ? 1400 : 6000));
     };
     if (!qScreen.hidden) hide(qScreen, reveal); else reveal();
   }
