@@ -895,7 +895,8 @@
     prepScreen.style.setProperty("--fav", fav);
     prepScreen.style.setProperty("--fav-rgb", hexRgb(fav));
     prepScreen.classList.remove("ready", "flowing");
-    prep.ready = false; prep.gather = 0; prep.pending = null;
+    prep.ready = false; prep.gather = 0; prep.pending = null; prep.ffStart = 0; prep.pull = 0;
+    clearInterval(prep.ff); prepScreen.classList.remove("hastening");
     var cEl = $("prepCount");
     if (cEl.classList.contains("late")) { cEl.classList.remove("late"); cEl.innerHTML = 'Your first preview will be ready in about <span class="prep-time" id="prepTime">30:00</span>'; }
     var reveal = function () {
@@ -904,7 +905,7 @@
       startFlow(false);
       updateCountdown();
       clearInterval(prep.tick); prep.tick = setInterval(updateCountdown, 1000);
-      clearInterval(prep.poll); prep.poll = setInterval(checkStatus, 60000);
+      clearInterval(prep.poll); prep.poll = setInterval(checkStatus, 20000);
       checkStatus();
       if (state.retryPrint && state.retryPrint === fingerprint() && !sending && (state.retries || 0) < 3) {
         state.retries = (state.retries || 0) + 1; save();
@@ -926,7 +927,7 @@
   }
   function secsLeft() { return Math.round((state.sentAt + PREP_MINUTES * 60000 - Date.now()) / 1000); }
   function updateCountdown() {
-    if (prep.ready) return;
+    if (prep.ready || prep.ffStart) return;
     var left = secsLeft();
     var c = $("prepCount");
     if (left <= 0) {
@@ -955,9 +956,27 @@
       .then(function (j) {
         if (!(j && j.ready === true && safeUrl(j.url))) return;
         if (secsLeft() <= 0) showReady(j);
-        else prep.pending = j; // ready early: keep the countdown going, reveal at zero
+        else fastForward(j); // ready early: glide the countdown down to zero, then reveal
       })
       .catch(function () {});
+  }
+  var FF_MS = 5000, PULL_MAX = 0.4;
+  function fastForward(j) {
+    if (prep.ready || prep.ffStart) return;
+    clearInterval(prep.tick); clearInterval(prep.poll);
+    var from = Math.max(1, secsLeft()), t0 = performance.now();
+    prep.ffStart = t0;
+    prepScreen.classList.add("hastening");
+    var set = function (left) {
+      var m = Math.floor(left / 60), sec = left % 60, el = $("prepTime");
+      if (el) el.textContent = (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+    };
+    prep.ff = setInterval(function () {
+      var k = Math.min(1, (performance.now() - t0) / FF_MS);
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // gentle in, gentle out
+      set(Math.max(0, Math.round(from * (1 - e))));
+      if (k >= 1) { clearInterval(prep.ff); setTimeout(function () { showReady(j); }, 500); }
+    }, reduceMotion ? 250 : 50);
   }
   function showReady(j) {
     if (prep.ready) return;
@@ -965,6 +984,8 @@
     clearInterval(prep.tick); clearInterval(prep.poll);
     $("prepReadyBtn").href = safeUrl(j.url);
     $("prepReadySub").textContent = typeof j.title === "string" ? j.title : "";
+    clearInterval(prep.ff);
+    if (prep.ffStart) prep.pull = PULL_MAX;
     prep.gather = performance.now();
     if (reduceMotion) drawFlow(prep.gather);
     prepScreen.classList.add("ready");
@@ -1036,6 +1057,9 @@
     var g = 0;
     if (prep.gather) g = still ? 1 : Math.min(1, (now - prep.gather) / 2600);
     var ge = g < 0.5 ? 2 * g * g : 1 - Math.pow(-2 * g + 2, 2) / 2;
+    // while the countdown glides to zero the colours begin to gather towards the star
+    var pull = prep.gather ? prep.pull : (prep.ffStart && !still ? PULL_MAX * easeOut(Math.min(1, (now - prep.ffStart) / FF_MS)) : 0);
+    ge = pull + (1 - pull) * ge;
     var clearAt = function (x, y, soft) {
       var dx = Math.max(bx0 - x, 0, x - bx1), dy = Math.max(by0 - y, 0, y - by1);
       return Math.min(1, soft + Math.sqrt(dx * dx + dy * dy) / 80);

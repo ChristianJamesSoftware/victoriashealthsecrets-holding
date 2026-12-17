@@ -624,3 +624,7 @@ textarea::placeholder, .three input::placeholder { color: #B9B0A7; font-style: i
 }
 .finale.leaving .finale-text, .finale.leaving .finale-close { opacity: 0; transform: translateY(-6px); transition: opacity 900ms var(--ease-soft), transform 1200ms var(--ease); transition-delay: 0ms; }
 @media (prefers-reduced-motion: reduce) { .flow-canvas { transition: opacity 800ms ease; } }
+
+/* ---------- Ready early: the countdown glides to zero, the star brightens ---------- */
+.preparing.hastening .prep-star { transform: scale(2.3); filter: drop-shadow(0 0 5px rgba(var(--fav-rgb, 184, 151, 106), 1)); transition-duration: 4800ms, 4800ms; }
+.preparing.hastening .prep-glow { transform: scale(3.2); transition: transform 4800ms var(--ease); }
