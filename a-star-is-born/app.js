@@ -45,7 +45,7 @@
     });
   }
   window.addEventListener("beforeunload", function (e) {
-    if (!saveOk && hasAnything() && !state.downloaded && !sentNow()) { e.preventDefault(); e.returnValue = ""; }
+    if (!saveOk && hasAnything() && !state.downloaded && !sentNow() && !state.sentAt) { e.preventDefault(); e.returnValue = ""; }
   });
   function ans(id) {
     if (!state.answers[id]) state.answers[id] = { text: "", chips: [], words: ["", "", ""] };
@@ -652,15 +652,12 @@
   // Once the closing line has had its moment: on to the preparing stage if her
   // answers reached Chris, otherwise offer the summary (where she can retry).
   function afterFinale() {
-    if (!finaleClosed || finaleScreen.hidden || sending) return;
-    if (state.sentAt) openPreparing();
-    else finaleScreen.classList.add("done");
+    if (!finaleClosed || finaleScreen.hidden) return;
+    openPreparing(); // always the waiting page once she has finished
   }
-  $("finaleNext").addEventListener("click", openSummary);
 
   function renderSummary() {
     refreshSumNote();
-    $("prepBackBtn").hidden = !state.sentAt;
     refreshSend();
     var ul = $("sumColours");
     ul.innerHTML = "";
@@ -843,15 +840,24 @@
     b.classList.remove("is-sent");
     setSend("Sending\u2026", silent ? "" : "Sending your answers to Chris\u2026", "");
     var print = fingerprint();
+    // From the moment her answers go, she is held on the waiting page,
+    // whatever the network says back (the email can arrive even when the
+    // browser cannot read FormSubmit's reply).
+    if (!state.sentAt) state.sentAt = Date.now();
+    state.sendState = "pending"; save();
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
-    var done = function (ok) {
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 60000);
+    // outcome: "ok", "failed" (FormSubmit answered and said no) or "unknown" (no readable reply)
+    var done = function (outcome) {
       clearTimeout(timer); sending = false;
+      var ok = outcome === "ok";
       sendFailed = !ok;
-      if (ok) { state.sentPrint = print; if (!state.sentAt) state.sentAt = Date.now(); save(); }
+      if (ok) state.sentPrint = print;
+      state.sendState = outcome;
+      state.retryPrint = (outcome === "failed" || (outcome === "unknown" && navigator.onLine === false)) ? print : "";
+      save();
       refreshSend();
       refreshSumNote();
-      $("prepBackBtn").hidden = !state.sentAt;
       afterFinale();
     };
     try {
@@ -862,16 +868,22 @@
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
-          done(r.ok && (j.success === true || j.success === "true"));
+          var said = j && j.success;
+          done(!r.ok || said === false || said === "false" ? "failed" : "ok");
         });
-      }, function () { done(false); });
-    } catch (e) { done(false); }
+      }, function () { done("unknown"); });
+    } catch (e) { done("unknown"); }
   }
   $("sendBtn").addEventListener("click", function () { doSend(false); });
 
   /* ---------- Preparing: her colours keep flowing while the preview is made ---------- */
   var prepScreen = $("preparing");
-  var PREP_MINUTES = 30;
+  var PREP_MINUTES = (function () {
+    // hidden testing aid only: ?prepmins=1 shortens the wait
+    var m = /[?&]prepmins=([0-9.]+)/.exec(location.search);
+    var v = m ? parseFloat(m[1]) : NaN;
+    return v > 0 && v <= 60 ? v : 30;
+  })();
   var STATUS_URL = "/status.json";
   var prep = { raf: 0, tick: 0, poll: 0, parts: [], ready: false, gather: 0, last: 0 };
   function prepColours() {
@@ -882,7 +894,9 @@
     prepScreen.style.setProperty("--fav", fav);
     prepScreen.style.setProperty("--fav-rgb", hexRgb(fav));
     prepScreen.classList.remove("ready", "flowing");
-    prep.ready = false; prep.gather = 0;
+    prep.ready = false; prep.gather = 0; prep.pending = null;
+    var cEl = $("prepCount");
+    if (cEl.classList.contains("late")) { cEl.classList.remove("late"); cEl.innerHTML = 'Your first preview will be ready in about <span class="prep-time" id="prepTime">30:00</span>'; }
     var reveal = function () {
       show(prepScreen);
       window.scrollTo(0, 0);
@@ -891,6 +905,10 @@
       clearInterval(prep.tick); prep.tick = setInterval(updateCountdown, 1000);
       clearInterval(prep.poll); prep.poll = setInterval(checkStatus, 60000);
       checkStatus();
+      if (state.retryPrint && state.retryPrint === fingerprint() && !sending && (state.retries || 0) < 3) {
+        state.retries = (state.retries || 0) + 1; save();
+        setTimeout(function () { doSend(true); }, 4000);
+      }
       setTimeout(function () { prepScreen.classList.add("flowing"); $("prepTitle").focus({ preventScroll: true }); }, 80);
     };
     if (!finaleScreen.hidden) hide(finaleScreen, reveal);
@@ -902,12 +920,19 @@
     cancelAnimationFrame(prep.raf); prep.raf = 0;
     clearInterval(prep.tick); clearInterval(prep.poll);
   }
+  function secsLeft() { return Math.round((state.sentAt + PREP_MINUTES * 60000 - Date.now()) / 1000); }
   function updateCountdown() {
     if (prep.ready) return;
-    var left = Math.round((state.sentAt + PREP_MINUTES * 60000 - Date.now()) / 1000);
+    var left = secsLeft();
     var c = $("prepCount");
     if (left <= 0) {
-      if (!c.classList.contains("late")) { c.classList.add("late"); c.textContent = "Almost there. Thank you for your patience."; }
+      if (prep.pending) { showReady(prep.pending); return; }
+      if (!c.classList.contains("late")) {
+        c.classList.add("late"); c.textContent = "Almost there. Thank you for your patience.";
+        checkStatus();
+        // look a little more often once the countdown is done
+        clearInterval(prep.poll); prep.poll = setInterval(checkStatus, 20000);
+      }
       return;
     }
     var m = Math.floor(left / 60), sec = left % 60;
@@ -923,7 +948,11 @@
     if (prep.ready || typeof fetch !== "function") return;
     fetch(STATUS_URL + "?t=" + Date.now(), { cache: "no-store", headers: { "Accept": "application/json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.ready === true && safeUrl(j.url)) showReady(j); })
+      .then(function (j) {
+        if (!(j && j.ready === true && safeUrl(j.url))) return;
+        if (secsLeft() <= 0) showReady(j);
+        else prep.pending = j; // ready early: keep the countdown going, reveal at zero
+      })
       .catch(function () {});
   }
   function showReady(j) {
@@ -938,8 +967,6 @@
     Sound.chime(1.4);
     setTimeout(function () { $("prepReadyTitle").focus({ preventScroll: true }); }, reduceMotion ? 400 : 2600);
   }
-  $("prepAnswers").addEventListener("click", openSummary);
-  $("prepBackBtn").addEventListener("click", openPreparing);
 
   // A calm field of dots, each drifting on its own slow orbit around the V
   var cvs = $("prepCanvas"), cx2 = cvs.getContext ? cvs.getContext("2d") : null;
@@ -1030,7 +1057,12 @@
     window.location.reload();
   });
 
-  // Returning after her answers were sent: straight back to the preparing stage
+  // Anyone who reached the finale has had their answers sent (earlier builds
+  // did not always record it), so treat them the same way
+  if (!state.sentAt && state.step > QS.length) {
+    state.sentAt = Date.parse(state.updated) || Date.now(); save();
+  }
+  // Returning after her answers were sent: straight back to the waiting page
   if (state.sentAt) {
     introTimers.forEach(clearTimeout);
     arrived = true; noteStarted = true;
