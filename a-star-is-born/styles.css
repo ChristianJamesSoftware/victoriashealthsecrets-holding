@@ -607,3 +607,4 @@ textarea::placeholder, .three input::placeholder { color: #B9B0A7; font-style: i
   .prep-canvas, .prep-copy, .prep-ready { transition: opacity 800ms ease !important; transform: none; }
   .preparing.ready .prep-canvas { opacity: 0; }
 }
+.prep-copy, .prep-ready { width: max-content; max-width: 100%; margin: 0 auto; box-sizing: border-box; }
