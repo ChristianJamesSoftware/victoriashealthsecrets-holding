@@ -308,8 +308,7 @@
       pts.push([gR, prom.b]);
       pts.push([gR, made.b]);
       pts.push([gR, react.b]);
-      pts.push([gR, contact.b]);
-      pts.push([gR, es.cy - 56]);
+      pts.push([gR, Math.max(react.b + 60, es.cy - 64)]); // never double back above the star
       pts.push([es.cx + (gR - es.cx) * 0.4, es.cy - 4]);
       pts.push([es.cx, es.cy]);
     }

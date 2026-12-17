@@ -444,3 +444,4 @@ body.letter-page { min-height: 100vh; background: radial-gradient(80% 60% at 20%
 }
 @media (max-width: 600px) { .keep { padding-top: 64px; padding-bottom: 76px; } .keep .end-star { margin-bottom: 22px; } .keep-line { margin-bottom: 30px; } }
 @media (max-width: 600px) { .keep { padding-bottom: 56px; } .keep h2 { margin-bottom: 18px; } footer { padding: 28px 0 36px; } }
+.keep .eyebrow, .keep h2, .keep-line { position: relative; z-index: 4; } .keep .end-star .css-rays { opacity: .5; } .keep .end-star.lit .css-rays { opacity: .55; }
