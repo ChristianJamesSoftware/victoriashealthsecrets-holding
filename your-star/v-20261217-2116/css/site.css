@@ -343,7 +343,7 @@ footer svg { height: 34px; width: auto; color: var(--on-night); }
 .keep h2 { margin-bottom: 24px; }
 .keep-line { color: var(--ink-soft); max-width: 600px; margin: 0 auto 38px; }
 .keep-form { position: relative; z-index: 4; display: flex; gap: 12px; max-width: 560px; margin: 0 auto; padding: 8px; border-radius: 999px; background: #FFFCF7; border: 1px solid var(--line); box-shadow: 0 24px 60px -36px rgba(46, 42, 36, .45); position: relative; }
-.keep-form::before { content: ""; position: absolute; left: 40px; right: 40px; top: -1px; height: 1px; background: var(--brass-grad); }
+.keep-form::before { content: ""; position: absolute; left: 48px; right: 48px; top: -1px; height: 1px; background: linear-gradient(90deg, rgba(184, 151, 106, 0), rgba(226, 200, 148, .9) 30%, rgba(184, 151, 106, .85) 50%, rgba(226, 200, 148, .9) 70%, rgba(184, 151, 106, 0)); }
 .keep-form input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); padding: 0 20px; min-height: 52px; border-radius: 999px; }
 .keep-form input::placeholder { color: var(--ink-soft); }
 .keep-form input:focus-visible { outline: 2px solid var(--brass-deep); outline-offset: 2px; }
