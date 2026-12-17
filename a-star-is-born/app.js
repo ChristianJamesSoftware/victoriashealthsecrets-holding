@@ -587,8 +587,8 @@
     renderSummary();
     var reveal = function () { show(sumScreen); window.scrollTo(0, 0); setTimeout(function () { $("sumTitle").focus({ preventScroll: true }); }, 60); };
     if (!qScreen.hidden) hide(qScreen, reveal);
-    else if (!finaleScreen.hidden) hide(finaleScreen, reveal);
-    else if (!prepScreen.hidden) { stopPreparing(); hide(prepScreen, reveal); }
+    else if (!finaleScreen.hidden) { stopFlow(); hide(finaleScreen, reveal); }
+    else if (!prepScreen.hidden) { stopPreparing(); stopFlow(); hide(prepScreen, reveal); }
     else if (!stage.hidden) { stage.hidden = true; reveal(); }
     else reveal();
   }
@@ -603,7 +603,7 @@
     doSend(true); // quietly send her answers once she reaches the end
     var dots = $("finaleDots");
     dots.innerHTML = "";
-    finaleScreen.classList.remove("gather", "lit", "spoken", "closing", "done");
+    finaleScreen.classList.remove("gather", "lit", "spoken", "closing", "done", "leaving");
     finaleClosed = false;
     var fav = state.colours[0] || "#B8976A";
     finaleScreen.style.setProperty("--fav", fav);
@@ -642,8 +642,9 @@
       var t0 = reduceMotion ? 300 : 1800;
       setTimeout(function () { finaleScreen.classList.add("gather"); }, t0);
       setTimeout(function () { finaleScreen.classList.add("lit"); Sound.chime(1.4); }, t0 + (reduceMotion ? 400 : 2600));
+      setTimeout(function () { startFlow(true); }, t0 + (reduceMotion ? 600 : 3000));
       setTimeout(function () { finaleScreen.classList.add("spoken"); $("finaleText").focus({ preventScroll: true }); }, t0 + (reduceMotion ? 800 : 4000));
-      setTimeout(function () { finaleScreen.classList.add("closing"); $("finaleClose").focus({ preventScroll: true }); }, t0 + (reduceMotion ? 1600 : 7400));
+      setTimeout(function () { finaleScreen.classList.add("closing"); redrawStill(); $("finaleClose").focus({ preventScroll: true }); }, t0 + (reduceMotion ? 1600 : 7400));
       setTimeout(function () { finaleClosed = true; afterFinale(); }, t0 + (reduceMotion ? 2600 : 11400));
     };
     if (!qScreen.hidden) hide(qScreen, reveal); else reveal();
@@ -885,7 +886,7 @@
     return v > 0 && v <= 60 ? v : 30;
   })();
   var STATUS_URL = "/status.json";
-  var prep = { raf: 0, tick: 0, poll: 0, parts: [], ready: false, gather: 0, last: 0 };
+  var prep = { tick: 0, poll: 0, ready: false, gather: 0 };
   function prepColours() {
     return state.colours.length ? state.colours.slice() : ["#B8976A", "#D8C7A8", "#A88B66", "#E6DCCB", "#C9B08A"];
   }
@@ -900,7 +901,7 @@
     var reveal = function () {
       show(prepScreen);
       window.scrollTo(0, 0);
-      startFlow();
+      startFlow(false);
       updateCountdown();
       clearInterval(prep.tick); prep.tick = setInterval(updateCountdown, 1000);
       clearInterval(prep.poll); prep.poll = setInterval(checkStatus, 60000);
@@ -911,13 +912,16 @@
       }
       setTimeout(function () { prepScreen.classList.add("flowing"); $("prepTitle").focus({ preventScroll: true }); }, 80);
     };
-    if (!finaleScreen.hidden) hide(finaleScreen, reveal);
+    if (!finaleScreen.hidden) {
+      // one continuous movement: the words fade, the V and the colours stay, the new words arrive
+      finaleScreen.classList.add("leaving");
+      setTimeout(function () { reveal(); setTimeout(function () { hide(finaleScreen); }, 800); }, reduceMotion ? 300 : 1100);
+    }
     else if (!sumScreen.hidden) hide(sumScreen, reveal);
     else if (!stage.hidden) { stage.hidden = true; reveal(); }
     else reveal();
   }
   function stopPreparing() {
-    cancelAnimationFrame(prep.raf); prep.raf = 0;
     clearInterval(prep.tick); clearInterval(prep.poll);
   }
   function secsLeft() { return Math.round((state.sentAt + PREP_MINUTES * 60000 - Date.now()) / 1000); }
@@ -962,14 +966,15 @@
     $("prepReadyBtn").href = safeUrl(j.url);
     $("prepReadySub").textContent = typeof j.title === "string" ? j.title : "";
     prep.gather = performance.now();
-    if (reduceMotion && !prep.raf) drawFlow(prep.gather);
+    if (reduceMotion) drawFlow(prep.gather);
     prepScreen.classList.add("ready");
     Sound.chime(1.4);
     setTimeout(function () { $("prepReadyTitle").focus({ preventScroll: true }); }, reduceMotion ? 400 : 2600);
   }
 
-  // A calm field of dots, each drifting on its own slow orbit around the V
-  var cvs = $("prepCanvas"), cx2 = cvs.getContext ? cvs.getContext("2d") : null;
+  /* ---------- Flow: her colours drifting around the V, from the finale through preparing ---------- */
+  var cvs = $("flowCanvas"), cx2 = cvs && cvs.getContext ? cvs.getContext("2d") : null;
+  var flow = { raf: 0, last: 0, parts: [], orbs: [], born: 0, on: false };
   function sizeCanvas() {
     if (!cx2) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -977,9 +982,9 @@
     cx2.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function buildParts() {
-    var cols = prepColours(), n = Math.max(48, cols.length), parts = [];
+    var cols = prepColours(), n = Math.max(48, cols.length), parts = [], orbs = [];
+    var rnd = Math.random;
     for (var i = 0; i < n; i++) {
-      var rnd = function () { return Math.random(); };
       parts.push({
         c: cols[i % cols.length],
         a: (i / n) * Math.PI * 2 + rnd() * 0.3,
@@ -988,60 +993,116 @@
         rw: 0.04 + rnd() * 0.07, rf: 0.05 + rnd() * 0.08, rp: rnd() * 6.3,
         jx: rnd() * 6.3, jy: rnd() * 6.3, jf: 0.07 + rnd() * 0.08,
         s: 5 + rnd() * 9,
-        o: 0.55 + rnd() * 0.35
+        o: 0.55 + rnd() * 0.35,
+        dl: rnd() * 1400
       });
     }
-    prep.parts = parts;
+    // a few large, very soft orbs for depth
+    for (var k = 0; k < 7; k++) {
+      orbs.push({
+        rgb: hexRgb(cols[k % cols.length]),
+        a: (k / 7) * Math.PI * 2, w: (0.008 + rnd() * 0.01) * (k % 2 ? -1 : 1),
+        r: 0.45 + rnd() * 0.5, rp: rnd() * 6.3, s: 0.16 + rnd() * 0.12, o: 0.16 + rnd() * 0.1,
+        dl: 600 + rnd() * 1600
+      });
+    }
+    flow.parts = parts; flow.orbs = orbs;
   }
+  function textBox(el) {
+    // the area the words actually cover, not their full-width line boxes
+    var r = document.createRange(); r.selectNodeContents(el);
+    var b = r.getBoundingClientRect();
+    return b.width ? b : el.getBoundingClientRect();
+  }
+  function flowAnchor() {
+    var inPrep = !prepScreen.hidden;
+    var em = $(inPrep ? "prepEmblem" : "finaleEmblem").getBoundingClientRect();
+    var txt;
+    if (inPrep) txt = prep.ready ? $("prepReady").getBoundingClientRect() : textBox($("prepCopy"));
+    else txt = textBox($(finaleScreen.classList.contains("closing") ? "finaleClose" : "finaleText"));
+    return { em: em, tx: txt };
+  }
+  function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
   function drawFlow(now) {
-    if (!cx2) return;
+    if (!cx2) return 0;
     var vw = window.innerWidth, vh = window.innerHeight;
-    var er = $("prepEmblem").getBoundingClientRect();
-    var cxp = er.left + er.width / 2 || vw / 2, cyp = er.top + er.height / 2 || vh * 0.42;
+    var an = flowAnchor(), er = an.em, cr = an.tx;
+    var cxp = er.left + er.width / 2 || vw / 2, cyp = er.top + er.height / 2 || vh * 0.46;
     var sx = vw * (vw < vh ? 0.56 : 0.47), sy = vh * 0.46;
-    // keep the words clear: dots soften to almost nothing as they pass behind them
-    var cr = $(prep.ready ? "prepReady" : "prepCopy").getBoundingClientRect();
-    var bx0 = Math.min(er.left, cr.left) - 18, bx1 = Math.max(er.right, cr.right) + 18;
-    var by0 = er.top - 18, by1 = Math.max(er.bottom, cr.bottom) + 18;
-    var t = now / 1000;
+    var starX = cxp + (er.width || 66) * 0.07, starY = cyp - (er.height || 84) * 0.24;
+    var bx0 = Math.min(er.left, cr.left) - 22, bx1 = Math.max(er.right, cr.right) + 22;
+    var by0 = er.top - 18, by1 = Math.max(er.bottom, cr.bottom) + 20;
+    var t = now / 1000, still = reduceMotion;
     var g = 0;
-    if (prep.gather) g = reduceMotion ? 1 : Math.min(1, (now - prep.gather) / 2600);
+    if (prep.gather) g = still ? 1 : Math.min(1, (now - prep.gather) / 2600);
     var ge = g < 0.5 ? 2 * g * g : 1 - Math.pow(-2 * g + 2, 2) / 2;
-    var ty = -(er.height || 84) * 0.24;
-    cx2.clearRect(0, 0, vw, vh);
-    prep.parts.forEach(function (p) {
-      var ang = p.a + (reduceMotion ? 0 : t * p.w);
-      var rr = p.r + (reduceMotion ? 0 : Math.sin(t * p.rf + p.rp) * p.rw);
-      var x = cxp + Math.cos(ang) * rr * sx + (reduceMotion ? 0 : Math.sin(t * p.jf + p.jx) * 14);
-      var y = cyp + Math.sin(ang) * rr * sy + (reduceMotion ? 0 : Math.cos(t * p.jf + p.jy) * 12);
-      if (ge) { x += (cxp + er.width * 0.07 - x) * ge; y += (cyp + ty - y) * ge; }
-      var size = p.s * (1 - ge * 0.85);
+    var clearAt = function (x, y, soft) {
       var dx = Math.max(bx0 - x, 0, x - bx1), dy = Math.max(by0 - y, 0, y - by1);
-      var clear = Math.min(1, 0.1 + Math.sqrt(dx * dx + dy * dy) / 70);
-      cx2.globalAlpha = p.o * (1 - ge) * clear;
+      return Math.min(1, soft + Math.sqrt(dx * dx + dy * dy) / 80);
+    };
+    cx2.clearRect(0, 0, vw, vh);
+    var md = Math.min(vw, vh);
+    flow.orbs.forEach(function (o) {
+      var e = still ? 1 : easeOut(Math.max(0, Math.min(1, (now - flow.born - o.dl) / 5200)));
+      if (!e) return;
+      var ang = o.a + (still ? 0 : t * o.w) + (1 - e) * 0.8;
+      var rr = o.r + (still ? 0 : Math.sin(t * 0.05 + o.rp) * 0.08);
+      var x = starX + (cxp + Math.cos(ang) * rr * sx - starX) * e;
+      var y = starY + (cyp + Math.sin(ang) * rr * sy - starY) * e;
+      var rad = md * o.s * (0.4 + 0.6 * e);
+      var al = o.o * e * (1 - ge) * clearAt(x, y, 0.35);
+      if (al <= 0.005) return;
+      var gr = cx2.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, "rgba(" + o.rgb + "," + al.toFixed(3) + ")");
+      gr.addColorStop(1, "rgba(" + o.rgb + ",0)");
+      cx2.fillStyle = gr;
+      cx2.beginPath(); cx2.arc(x, y, rad, 0, Math.PI * 2); cx2.fill();
+    });
+    flow.parts.forEach(function (p) {
+      var e = still ? 1 : easeOut(Math.max(0, Math.min(1, (now - flow.born - p.dl) / 4200)));
+      if (!e) return;
+      var ang = p.a + (still ? 0 : t * p.w) + (1 - e) * 1.4; // a gentle spiral outwards as they emerge
+      var rr = p.r + (still ? 0 : Math.sin(t * p.rf + p.rp) * p.rw);
+      var x = cxp + Math.cos(ang) * rr * sx + (still ? 0 : Math.sin(t * p.jf + p.jx) * 14);
+      var y = cyp + Math.sin(ang) * rr * sy + (still ? 0 : Math.cos(t * p.jf + p.jy) * 12);
+      x = starX + (x - starX) * e; y = starY + (y - starY) * e;
+      if (ge) { x += (starX - x) * ge; y += (starY - y) * ge; }
+      var size = p.s * (0.3 + 0.7 * e) * (1 - ge * 0.85);
+      cx2.globalAlpha = p.o * Math.min(1, e * 1.6) * (1 - ge) * clearAt(x, y, 0.1);
       cx2.fillStyle = p.c;
       cx2.beginPath(); cx2.arc(x, y, size, 0, Math.PI * 2); cx2.fill();
     });
     cx2.globalAlpha = 1;
     return g;
   }
-  function startFlow() {
+  function startFlow(emerge) {
     if (!cx2) return;
+    cvs.classList.add("on");
+    if (flow.on) return; // already flowing: carry on, no restart
+    flow.on = true;
     sizeCanvas(); buildParts();
-    cancelAnimationFrame(prep.raf); prep.raf = 0;
+    flow.born = emerge && !reduceMotion ? performance.now() : -1e9;
+    cancelAnimationFrame(flow.raf); flow.raf = 0;
     if (reduceMotion) { drawFlow(performance.now()); return; }
     var loop = function (now) {
-      prep.raf = requestAnimationFrame(loop);
-      if (document.hidden || now - prep.last < 33) return; // about 30 frames a second is plenty
-      prep.last = now;
+      flow.raf = requestAnimationFrame(loop);
+      if (document.hidden || now - flow.last < 33) return; // about 30 frames a second is plenty
+      flow.last = now;
       var g = drawFlow(now);
-      if (g >= 1) { cancelAnimationFrame(prep.raf); prep.raf = 0; }
+      if (g >= 1) { cancelAnimationFrame(flow.raf); flow.raf = 0; }
     };
-    prep.raf = requestAnimationFrame(loop);
+    flow.raf = requestAnimationFrame(loop);
   }
+  function stopFlow() {
+    if (!cx2) return;
+    cvs.classList.remove("on");
+    flow.on = false;
+    setTimeout(function () { if (!flow.on) { cancelAnimationFrame(flow.raf); flow.raf = 0; } }, 2500);
+  }
+  function redrawStill() { if (reduceMotion && flow.on) drawFlow(performance.now()); }
   window.addEventListener("resize", function () {
-    if (prepScreen.hidden) return;
-    sizeCanvas(); if (!prep.raf) drawFlow(performance.now());
+    if (!flow.on) return;
+    sizeCanvas(); if (!flow.raf) drawFlow(performance.now());
   });
 
   /* ---------- Reset ---------- */
