@@ -46,7 +46,6 @@
     var auto = window.VHSLetter ? VHSLetter.plain(snap, hasFilm) : "";
     var body = {
       _subject: "Vicky kept her vision: Victoria's Health Secrets",
-      _cc: "chris@totalvaleting.co.uk",
       _template: "table",
       _captcha: "false",
       _autoresponse: auto,

@@ -23,7 +23,6 @@
       "\n\nKeep this email and come back to it whenever you like. Nothing is final until you say so.\n\nWith love";
     var body = {
       _subject: "Vicky kept her vision: Victoria's Health Secrets",
-      _cc: "chris@totalvaleting.co.uk",
       _template: "table",
       _captcha: "false",
       _autoresponse: auto,
