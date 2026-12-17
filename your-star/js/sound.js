@@ -116,6 +116,14 @@
       if (on) start(); else fadeTo(0, 0.8);
     });
   }
+  // On small screens, tuck the toggle away while the Keep this vision section is in view
+  var keep = document.getElementById("keep");
+  if (btn && keep && "IntersectionObserver" in window) {
+    var small = window.matchMedia("(max-width: 900px)");
+    new IntersectionObserver(function (es) {
+      btn.classList.toggle("tucked", small.matches && es[0].isIntersecting);
+    }, { threshold: 0.01 }).observe(keep);
+  }
   document.addEventListener("visibilitychange", function () {
     if (!ctx || !on) return;
     if (document.hidden) fadeTo(0, 0.4); else if (ctx.state === "running") fadeTo(LEVEL, 2);
