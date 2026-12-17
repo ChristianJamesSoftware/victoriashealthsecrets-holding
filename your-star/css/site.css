@@ -341,8 +341,8 @@ footer svg { height: 34px; width: auto; color: var(--on-night); }
 .keep::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--brass-grad); opacity: .7; }
 .keep-box { max-width: 760px; }
 .keep h2 { margin-bottom: 24px; }
-.keep-line { color: var(--ink-soft); max-width: 600px; margin: 0 auto 38px; }
-.keep-form { display: flex; gap: 12px; max-width: 560px; margin: 0 auto; padding: 8px; border-radius: 999px; background: #FFFCF7; border: 1px solid var(--line); box-shadow: 0 24px 60px -36px rgba(46, 42, 36, .45); position: relative; }
+.keep-line { color: var(--ink-soft); max-width: 600px; margin: 0 auto 30px; }
+.keep-form { position: relative; z-index: 4; display: flex; gap: 12px; max-width: 560px; margin: 0 auto; padding: 8px; border-radius: 999px; background: #FFFCF7; border: 1px solid var(--line); box-shadow: 0 24px 60px -36px rgba(46, 42, 36, .45); position: relative; }
 .keep-form::before { content: ""; position: absolute; left: 40px; right: 40px; top: -1px; height: 1px; background: var(--brass-grad); }
 .keep-form input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); padding: 0 20px; min-height: 52px; border-radius: 999px; }
 .keep-form input::placeholder { color: var(--ink-soft); }
@@ -354,8 +354,16 @@ footer svg { height: 34px; width: auto; color: var(--on-night); }
 .keep-msg { min-height: 1.5em; margin: 16px 0 0; font-size: 14.5px; color: #8E3B36; }
 .keep-done { display: flex; flex-direction: column; align-items: center; gap: 16px; animation: keepIn .9s var(--ease-out) both; }
 .keep-done[hidden] { display: none; }
+.keep-sub { font-family: var(--sans); font-size: 16px; line-height: 1.55; color: var(--soft); margin: -4px 0 0; max-width: 34em; }
+.keep-resend { font-family: var(--sans) !important; font-style: normal !important; font-size: 14.5px !important; color: var(--soft) !important; margin: 0; }
+.keep-resend[hidden] { display: none; }
+.keep-resend button { font: inherit; color: var(--fern-deep, #4F6943); background: none; border: 0; padding: 10px 2px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.keep-resend button:disabled { opacity: .55; cursor: default; }
+.keep .end-star { width: 56px; height: 56px; margin: 0 auto 30px; }
+.keep .end-star .halo { width: 300px; height: 300px; margin: -150px 0 0 -150px; background: radial-gradient(circle, rgba(244, 228, 193, .85) 0%, rgba(184, 151, 106, .28) 35%, transparent 70%); }
+.keep .end-star .css-rays { width: 520%; height: 520%; }
 .keep-done svg { width: 34px; height: 34px; filter: drop-shadow(0 0 14px rgba(184, 151, 106, .7)); }
-.keep-done p { font-family: var(--serif); font-style: italic; font-size: clamp(26px, 3vw, 36px); line-height: 1.2; color: var(--ink); margin: 0; }
+.keep-done p.keep-kept { font-family: var(--serif); font-style: italic; font-size: clamp(26px, 3vw, 36px); line-height: 1.2; color: var(--ink); margin: 0; }
 @keyframes keepIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 600px) {
@@ -367,11 +375,6 @@ footer svg { height: 34px; width: auto; color: var(--on-night); }
 @media (prefers-reduced-motion: reduce) { .keep-done { animation: none; } }
 
 /* letter from Christian */
-.letter-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 28px 18px; background: rgba(30, 38, 28, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto; opacity: 0; transition: opacity .6s var(--ease); }
-.letter-overlay.show { opacity: 1; }
-.letter-overlay[hidden] { display: none; }
-.letter-overlay .lt-x { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(246, 239, 227, .4); background: rgba(30, 38, 28, .6); color: #F6EFE3; font-size: 22px; line-height: 1; cursor: pointer; }
-.letter-overlay .lt-x:focus-visible { outline: 2px solid #E2C894; outline-offset: 3px; }
 .letter-stage { perspective: 1600px; display: grid; place-items: center; }
 .letter { position: relative; width: min(640px, 100%); color: #2E2A24; border-radius: 6px; padding: clamp(36px, 7vw, 72px) clamp(26px, 6vw, 68px) clamp(40px, 7vw, 64px);
   background:
@@ -411,7 +414,5 @@ body.letter-page { min-height: 100vh; background: radial-gradient(80% 60% at 20%
   .letter, .letter.open { animation: none; transform: none; opacity: 1; }
   .lt-inner > *, .letter.open .lt-inner > * { animation: none; opacity: 1; transform: none; }
   .letter.open .lt-star { animation: none; }
-  .letter-overlay { transition: none; }
 }
-.keep-letter { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--fern-deep); }
-.keep-letter[hidden] { display: none; }
+.keep-done:focus { outline: none; }

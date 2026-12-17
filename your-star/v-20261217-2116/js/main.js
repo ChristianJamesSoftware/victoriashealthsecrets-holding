@@ -257,7 +257,13 @@
     var prom = relRect(document.querySelector(".promise-sec"));
     var react = relRect(document.getElementById("choices"));
     var made = relRect(document.getElementById("made"));
-    var es = relRect(endStar);
+    var contact = relRect(document.getElementById("contact"));
+    var es = (function () { // layout position, ignoring reveal transforms, so the thread ends on the star's resting place
+      var x = 0, y = 0, el = endStar;
+      while (el && el !== main) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+      if (el !== main) return relRect(endStar);
+      return { cx: x + endStar.offsetWidth / 2, cy: y + endStar.offsetHeight / 2 };
+    })();
     var pts = [[star.cx, star.cy]];
     var oneRow = dots.length === 4 && Math.abs(dots[0].cy - dots[3].cy) < 4;
     if (oneRow) {
@@ -273,8 +279,9 @@
       pts.push([gL, prom.y + prom.h * 0.5]);
       pts.push([gL, made.y + made.h * 0.5]);
       pts.push([gL, react.y + react.h * 0.6]);
-      pts.push([gL + 20, react.b + 40]);
-      pts.push([es.cx - (es.cx - gL) * 0.35, es.cy - 40]);
+      pts.push([gL, contact.y + contact.h * 0.5]);
+      pts.push([gL, es.cy - 70]);
+      pts.push([gL + (es.cx - gL) * 0.45, es.cy - 4]);
       pts.push([es.cx, es.cy]);
     } else {
       pts.push([gR, Math.min(star.cy + 120, heroR.b - 80)]);
@@ -284,8 +291,10 @@
       pts.push([gR, feel.b]);
       pts.push([gR, prom.b]);
       pts.push([gR, made.b]);
-      pts.push([gR, react.b - 30]);
-      pts.push([es.cx + (gR - es.cx) * 0.4, es.cy - 50]);
+      pts.push([gR, react.b]);
+      pts.push([gR, contact.b]);
+      pts.push([gR, es.cy - 56]);
+      pts.push([es.cx + (gR - es.cx) * 0.4, es.cy - 4]);
       pts.push([es.cx, es.cy]);
     }
     var d = pathFrom(pts);

@@ -9,41 +9,71 @@
   var snap = form.getAttribute("data-snapshot") || "";
   if (!snap || snap.indexOf("SNAPSHOT") === 0) snap = new URL(".", location.href).href;
   var pack = new URL("brand-pack.pdf", snap).href;
-  function showDone() {
+  var hasFilm = false;
+  if (window.VHSLetter) VHSLetter.filmExists(snap).then(function (f) { hasFilm = f; });
+  var sending = false, kept = false;
+  var resend = document.getElementById("keepResend");
+  var resendBtn = document.getElementById("keepResendBtn");
+  function showDone(email) {
+    if (kept) return; kept = true;
     form.hidden = true; msg.textContent = ""; done.hidden = false;
-    try { localStorage.setItem("keptAt", new Date().toISOString()); } catch (e) {}
+    try { localStorage.setItem("keptAt", new Date().toISOString()); localStorage.setItem("keptEmail", email); } catch (e) {}
+    try { done.focus({ preventScroll: true }); } catch (e) {}
   }
-  form.addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var email = (input.value || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please add a valid email address."; input.focus(); return; }
-    msg.textContent = "";
-    form.classList.add("busy");
-    var auto = "Here's your star.\n\nYour website preview: " + snap + "\n\nYour brand pack: " + pack + "\n(Download your brand pack, a PDF of your brand guidelines, from the link above.)" +
-      "\n\nKeep this email and come back to it whenever you like. Nothing is final until you say so.\n\nWith love";
-    var body = {
+  function buildBody(email) {
+    return {
       _subject: "Vicky kept her vision: Victoria's Health Secrets",
       _template: "table",
       _captcha: "false",
-      _autoresponse: auto,
+      _autoresponse: window.VHSLetter ? VHSLetter.plain(snap, hasFilm) : "",
       email: email,
       page: location.href,
       snapshot: snap,
       brandpack: pack
     };
-    fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) {
-        return r.text().then(function (t) {
-          var data = null; try { data = JSON.parse(t); } catch (e) {}
-          if (!r.ok && data && (data.success === false || data.success === "false")) throw new Error("rejected");
-          if (!r.ok && !data) { showDone(); return; }
-          if (data && (data.success === false || data.success === "false")) throw new Error("rejected");
-          showDone();
-        });
-      })
-      .catch(function () {
-        form.classList.remove("busy");
-        msg.textContent = "That didn't go through. Please try again in a moment.";
+  }
+  // Resolves "sent" (ok, unreadable, slow, network) or "rejected" (definite success:false only).
+  function post(email) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    var opts = { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(buildBody(email)) };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(ENDPOINT, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var data = null; try { data = JSON.parse(t); } catch (e) {}
+        return (data && (data.success === false || data.success === "false")) ? "rejected" : "sent";
       });
+    }).catch(function () { return "sent"; })
+      .then(function (res) { clearTimeout(timer); return res; });
+  }
+  function deliver(email, retried) {
+    sending = true;
+    return post(email).then(function (res) {
+      if (res === "rejected" && !retried) {
+        return new Promise(function (ok) { setTimeout(ok, 5000); }).then(function () { return deliver(email, true); });
+      }
+      sending = false;
+      if (res === "rejected") { if (resend) resend.hidden = false; if (resendBtn) resendBtn.disabled = false; }
+      else if (resend) resend.hidden = true;
+      return res;
+    });
+  }
+  if (resendBtn) resendBtn.addEventListener("click", function () {
+    if (sending) return;
+    var email = ""; try { email = localStorage.getItem("keptEmail") || ""; } catch (e) {}
+    email = email || (input.value || "").trim();
+    if (!email) return;
+    resendBtn.disabled = true; resend.hidden = true;
+    deliver(email, false);
+  });
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (sending || kept) return;
+    var email = (input.value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please add a valid email address."; input.focus(); return; }
+    msg.textContent = "";
+    var btn = form.querySelector("button"); if (btn) btn.disabled = true;
+    deliver(email, false);
+    showDone(email);
   });
 })();
